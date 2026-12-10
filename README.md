@@ -1,26 +1,22 @@
 <div align="center">
-  <a href="https://github.com/GuillaumeSD/Chesskit">
-    <img width="120" height="120" src="https://github.com/GuillaumeSD/Chesskit/blob/main/public/android-chrome-192x192.png" alt="Logo">
+  <a href="https://github.com/Arekahh/chess-coach-AI">
+    <img width="120" height="120" src="https://github.com/Arekahh/chess-coach-AI/blob/main/public/android-chrome-192x192.png" alt="Logo">
   </a>
 
-<h3 align="center">Chesskit</h3>
+<h3 align="center">Oracle Chess</h3>
   <p align="center">
-    The Ultimate Chess Web App
+    AI Chess Coach
     <br />
-    <a href="https://chesskit.org/" target="_blank" rel="noopener noreferrer"><strong>chesskit.org</strong></a>
-    <br />
-    <a href="https://discord.com/invite/Yr99abAcUr" target="_blank" rel="noopener noreferrer">Discord Server</a>
-    ·
-    <a href="https://chesskit.notion.site/4cf7823836724432b71aa8932ba7d5bb" target="_blank" rel="noopener noreferrer">Features Backlog</a>
+    <a href="https://github.com/Arekahh/chess-coach-AI" target="_blank" rel="noopener noreferrer"><strong>chess-coach-AI</strong></a>
   </p>
 </div>
 <br />
 
-Chesskit is an open-source chess website to play, view, analyze and review your chess games for free on any device with Stockfish !
+**Oracle Chess** is an open-source chess website to play, view, analyze and review your chess games — now with a spoken **AI Coach** powered by Google Gemini.
 
 ## Mission
 
-Chesskit aims to offer all the chess related features it can, while being free and open-source. It is designed to be easy to use, fast, and reliable.
+Oracle Chess aims to offer all the chess related features it can, while being free and open-source. It is designed to be easy to use, fast, and reliable.
 
 ## Features
 
@@ -30,45 +26,48 @@ Chesskit aims to offer all the chess related features it can, while being free a
 - Chess960 and Puzzles support
 - Play against Stockfish at any elo
 - Store your games in your browser database
-
-<img src="https://github.com/GuillaumeSD/Chesskit/blob/main/assets/showcase.png" />
+- **AI Coach** : after engine analysis, get a spoken summary, a general critique, and a move-by-move spoken review with recommendations, powered by [Google Gemini](https://ai.google.dev/).
 
 ## Stack
 
 Built with [Next.js](https://nextjs.org/docs), [React](https://react.dev/learn/describing-the-ui), [Material UI](https://mui.com/material-ui/getting-started/overview/), and [TypeScript](https://www.typescriptlang.org/docs/handbook/typescript-from-scratch.html).
 
-Deployed on AWS with [AWS CDK](https://docs.aws.amazon.com/cdk/v2/guide/home.html), see it live [here](https://chesskit.org).
+## Getting started
 
-## Running the app in dev mode
-
-#### Using Node.js
-
-> [!IMPORTANT]  
+> [!IMPORTANT]
 > At least [Node.js](https://nodejs.org) 22.11 is required.
 
-Install the dependencies :
+### 1. Install the dependencies
 
 ```bash
 npm i
 ```
 
-Run the development server :
+### 2. Set up the Gemini API key
+
+The AI Coach uses the Google Gemini API. Get a free key at [https://aistudio.google.com/apikey](https://aistudio.google.com/apikey), then create a `.env.local` file at the project root:
+
+```bash
+GEMINI_API_KEY=your-gemini-api-key
+```
+
+### 3. Run the development server
 
 ```bash
 npm run dev
 ```
 
-#### Using Docker
+Open [http://localhost:3000](http://localhost:3000) in the browser to see the app running. The app will automatically refresh on any source file change.
 
-Run the development server :
+## Using the AI Coach
 
-```bash
-HOST_UID=$(id -u) HOST_GID=$(id -g) COMMAND=dev docker compose -f ./docker/docker-compose-dev.yml up
-```
+1. Load a game from chess.com or lichess.
+2. Click **Analyze** and wait for the Stockfish engine to finish.
+3. Open the **Coach** tab.
+4. Click **Review my game** — Oracle Chess will generate a spoken summary, a general critique, and a move-by-move review with recommendations.
+5. Use the speaker buttons to hear the review (Web Speech API).
 
-Open [http://localhost:3000](http://localhost:3000) in the browser to see the app running.
-
-The app will automatically refresh on any source file change.
+> Note: the engine analysis runs in your browser. Reduce the engine depth in the Engine Settings if you want it to use less RAM/CPU.
 
 ## Lint
 
@@ -78,37 +77,10 @@ Run it with :
 npm run lint
 ```
 
-or with docker :
-
-```bash
-HOST_UID=$(id -u) HOST_GID=$(id -g) COMMAND=lint docker compose -f ./docker/docker-compose-dev.yml up
-```
-
-## Contribute
-
-See [contributing](CONTRIBUTING.md) for details on how to contribute to the project.
-
 ## Deploy
 
-To deploy the app, install [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) and [authenticate](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-quickstart.html), then run :
-
-```bash
-npm run deploy
-```
+Deploy to Vercel and set the `GEMINI_API_KEY` environment variable in the Vercel dashboard. The local `.env.local` file is ignored by git and will not be uploaded.
 
 ## License
 
-Chesskit is licensed under the GNU Affero General Public License 3. See [copying](COPYING.md) for
-details.
-
-## Growing thanks to you ❤️
-
-[![Stargazers over time](https://starchart.cc/GuillaumeSD/Chesskit.svg?variant=adaptive)](https://starchart.cc/GuillaumeSD/Chesskit)
-
-## Self-hosting
-
-To run the project locally in production mode, you can use docker and the following command :
-
-```bash
-docker compose -f ./docker/docker-compose-prod.yml up
-```
+Oracle Chess is licensed under the GNU Affero General Public License 3. See [copying](COPYING.md) for details.

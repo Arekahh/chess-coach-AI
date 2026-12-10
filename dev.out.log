@@ -1,0 +1,12 @@
+
+> chesskit@0.1.0 dev
+> next dev
+
+▲ Next.js 16.2.3 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://10.16.88.15:3000
+- Environments: .env.local
+✓ Ready in 699ms
+- Experiments (use with caution):
+  · clientTraceMetadata
+

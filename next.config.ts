@@ -2,8 +2,13 @@ import { withSentryConfig } from "@sentry/nextjs";
 import { NextConfig } from "next";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
 
+const hasSentry = !!(
+  process.env.SENTRY_ORG &&
+  process.env.SENTRY_DSN &&
+  process.env.SENTRY_AUTH_TOKEN
+);
+
 const nextConfig = (phase: string): NextConfig => ({
-  output: phase === PHASE_PRODUCTION_BUILD ? "export" : undefined,
   trailingSlash: false,
   reactStrictMode: true,
   reactCompiler: true,
@@ -30,10 +35,10 @@ const nextConfig = (phase: string): NextConfig => ({
         ],
 });
 
-export default withSentryConfig(nextConfig, {
+const sentryConfig = {
   // https://docs.sentry.io/platforms/javascript/guides/nextjs/manual-setup/
   org: process.env.SENTRY_ORG,
-  project: "javascript-nextjs",
+  project: "oracle-chess",
   widenClientFileUpload: true,
   sourcemaps: {
     deleteSourcemapsAfterUpload: true,
@@ -46,4 +51,8 @@ export default withSentryConfig(nextConfig, {
       enabled: true,
     },
   },
-});
+};
+
+export default hasSentry
+  ? withSentryConfig(nextConfig, sentryConfig)
+  : nextConfig;

@@ -21,3 +21,8 @@ tsconfig.tsbuildinfo
 .cdk.staging
 cdk.out
 cdk.context.json
+
+# dev logs
+dev.out.log
+dev.err.log
+

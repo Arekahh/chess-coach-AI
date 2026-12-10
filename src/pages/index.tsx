@@ -35,7 +35,6 @@ export default function GameAnalysis() {
   useEffect(() => {
     if (tab === 1 && !showMovesTab) setTab(0);
     if (tab === 2 && !gameEval) setTab(0);
-    if (tab === 3 && !gameEval) setTab(0);
   }, [showMovesTab, gameEval, tab]);
 
   return (
@@ -56,6 +55,8 @@ export default function GameAnalysis() {
           borderColor: "primary.main",
           borderWidth: 2,
           boxShadow: "0 2px 10px rgba(0, 0, 0, 0.5)",
+          overflowY: "auto",
+          scrollbarWidth: "thin",
         }}
         padding={{ xs: "10px 5px 20px", sm: 2 }}
         style={{
@@ -141,20 +142,6 @@ export default function GameAnalysis() {
                 }}
                 disableFocusRipple
               />
-
-              <Tab
-                label="Coach"
-                id="tab3"
-                icon={<Icon icon="mdi:robot-outline" height={15} />}
-                iconPosition="start"
-                sx={{
-                  textTransform: "none",
-                  minHeight: 15,
-                  display: gameEval ? undefined : "none",
-                  padding: "5px 0em 12px",
-                }}
-                disableFocusRipple
-              />
             </Tabs>
           </Box>
         )}
@@ -177,11 +164,7 @@ export default function GameAnalysis() {
           id="tabContent1"
         />
 
-        <CoachTab
-          role="tabpanel"
-          hidden={tab !== 3 && !isLgOrGreater}
-          id="tabContent3"
-        />
+        <CoachTab role="tabpanel" hidden={false} id="tabContent3" />
 
         {isLgOrGreater && (
           <Box width="100%">

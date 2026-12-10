@@ -105,52 +105,57 @@ export default function CoachCoach() {
             <Divider sx={{ my: 2 }} />
 
             <Box>
-              <Typography variant="subtitle1" fontWeight="bold">
+              <Stack
+                direction="row"
+                alignItems="center"
+                justifyContent="space-between"
+                sx={{ mb: 0.5 }}
+              >
+                <Typography variant="subtitle1" fontWeight="bold">
+                  Review
+                </Typography>
+                <Button
+                  size="small"
+                  onClick={() => speak(`${data.summary} ${data.gameCritique}`)}
+                  startIcon={
+                    <Icon
+                      icon={isSpeaking ? "mdi:volume-off" : "mdi:volume-high"}
+                      height={18}
+                    />
+                  }
+                >
+                  {isSpeaking ? "Stop" : "Speak review"}
+                </Button>
+              </Stack>
+
+              <Typography variant="subtitle2" color="text.secondary">
                 Summary
               </Typography>
               <Typography>{data.summary}</Typography>
-            </Box>
 
-            <Box sx={{ mt: 2 }}>
-              <Typography variant="subtitle1" fontWeight="bold">
+              <Typography
+                variant="subtitle2"
+                color="text.secondary"
+                sx={{ mt: 2 }}
+              >
                 General critique
               </Typography>
               <Typography>{data.gameCritique}</Typography>
-              <Button
-                size="small"
-                onClick={() => speak(`${data.summary} ${data.gameCritique}`)}
-                startIcon={
-                  <Icon
-                    icon={isSpeaking ? "mdi:volume-off" : "mdi:volume-high"}
-                    height={18}
-                  />
-                }
-              >
-                {isSpeaking ? "Stop" : "Speak review"}
-              </Button>
             </Box>
 
             <Divider sx={{ my: 2 }} />
 
             <Box>
-              <Typography variant="subtitle1" fontWeight="bold">
+              <Typography variant="subtitle1" fontWeight="bold" sx={{ mb: 1 }}>
                 Move by move
               </Typography>
-              <Grid
-                container
-                spacing={1}
-                sx={{
-                  maxHeight: "16rem",
-                  overflowY: "auto",
-                  scrollbarWidth: "thin",
-                }}
-              >
+              <Grid container spacing={1}>
                 {data.moves.map((m, idx) => {
                   const classification = m.classification as MoveClassification;
                   const color = CLASSIFICATION_COLORS[classification];
                   return (
                     <Grid
-                      size={6}
+                      size={{ xs: 12, sm: 6 }}
                       key={`${m.moveNumber}-${m.color}`}
                       onClick={() => {
                         setCurrentIdx(idx);
@@ -199,12 +204,12 @@ export default function CoachCoach() {
                           <Icon icon="mdi:volume-high" height={16} />
                         </Button>
                       </Stack>
-                      <Typography variant="caption" sx={{ mt: 0.5 }}>
+                      <Typography variant="body2" sx={{ mt: 0.5 }}>
                         {m.comment}
                       </Typography>
                       {m.recommendation && (
                         <Typography
-                          variant="caption"
+                          variant="body2"
                           color="primary"
                           sx={{ display: "block", mt: 0.5 }}
                         >

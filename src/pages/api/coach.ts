@@ -54,7 +54,7 @@ export default async function handler(
 
     const genAI = new GoogleGenerativeAI(apiKey);
     const model = genAI.getGenerativeModel({
-      model: "gemini-1.5-flash",
+      model: "gemini-2.0-flash",
       systemInstruction:
         "You are a chess coach speaking to a player. Respond in natural spoken English.",
     });
@@ -111,7 +111,7 @@ async function analyzeMoves(
   }
 
   const model = genAI.getGenerativeModel({
-    model: "gemini-1.5-flash",
+    model: "gemini-2.0-flash",
     generationConfig: {
       responseMimeType: "application/json",
     },

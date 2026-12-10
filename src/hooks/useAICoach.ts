@@ -30,18 +30,13 @@ export const useAICoach = ({
   const [error, setError] = useState<string | null>(null);
 
   const generate = async () => {
-    if (!gameEval) {
-      setError("Analyse the game with the engine first, then ask the coach.");
-      return;
-    }
-
     setLoading(true);
     setError(null);
 
     try {
       const history = game.history();
       const moves = history.map((san, i) => {
-        const position = gameEval.positions[i + 1];
+        const position = gameEval?.positions[i + 1];
         const color = i % 2 === 0 ? "w" : "b";
         const classification =
           position?.moveClassification ?? MoveClassification.Okay;

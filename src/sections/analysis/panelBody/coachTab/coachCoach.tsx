@@ -81,7 +81,7 @@ export default function CoachCoach() {
           <Button
             variant="contained"
             onClick={generateCoach}
-            disabled={loading || !gameEval}
+            disabled={loading || game.history().length === 0}
             startIcon={
               loading ? (
                 <CircularProgress size={16} />
@@ -90,7 +90,7 @@ export default function CoachCoach() {
               )
             }
           >
-            {gameEval ? "Review my game" : "Analyse first with engine"}
+            {loading ? "Reviewing..." : "Review my game"}
           </Button>
         </Stack>
 
@@ -226,8 +226,8 @@ export default function CoachCoach() {
 
         {!data && !error && (
           <Typography color="text.secondary" sx={{ mt: 2 }}>
-            Analyse your game with the engine, then press “Review my game” to
-            get a spoken analysis from your AI coach.
+            Load a game, then press “Review my game” to get a spoken analysis
+            from your AI coach.
           </Typography>
         )}
       </Paper>

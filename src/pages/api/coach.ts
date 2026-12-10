@@ -1,4 +1,4 @@
-import OpenAI from "openai";
+import { GoogleGenerativeAI } from "@google/generative-ai";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 export const config = {
@@ -20,6 +20,14 @@ interface CoachRequestBody {
   moves: MoveInput[];
 }
 
+interface MoveAnalysisResult {
+  moveNumber: number;
+  color: "w" | "b";
+  san: string;
+  comment: string;
+  recommendation: string;
+}
+
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
@@ -29,10 +37,10 @@ export default async function handler(
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const apiKey = process.env.OPENAI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     return res.status(500).json({
-      error: "OPENAI_API_KEY is not configured. Set it in the .env.local file.",
+      error: "GEMINI_API_KEY is not configured. Set it in the .env.local file.",
     });
   }
 
@@ -44,7 +52,12 @@ export default async function handler(
       return res.status(400).json({ error: "No game data provided." });
     }
 
-    const client = new OpenAI({ apiKey });
+    const genAI = new GoogleGenerativeAI(apiKey);
+    const model = genAI.getGenerativeModel({
+      model: "gemini-1.5-flash",
+      systemInstruction:
+        "You are a chess coach speaking to a player. Respond in natural spoken English.",
+    });
 
     const gameSummaryPrompt = `You are an encouraging, friendly chess coach giving spoken feedback to a player about their game.
 Provide a concise spoken-language summary in 3-6 sentences covering: the overall shape of the game, how ${players.white ?? "White"} and ${players.black ?? "Black"} played, the decisive moments, and one or two concrete things to focus on next.
@@ -53,38 +66,26 @@ Speak naturally and conversationally, like a human coach would talk. Avoid dense
     const gameCritiquePrompt =
       "Provide a brief general critique of the game in 2-4 spoken sentences. Mention recurring patterns (blunders, missed tactics, clock, opening knowledge, endgame technique, etc.) based on the move list below. Be encouraging but honest.";
 
-    const gameSummary = await client.responses.create({
-      model: "gpt-4o-mini",
-      instructions:
-        "You are a chess coach speaking to a player. Respond in natural spoken English.",
-      input: [
-        {
-          role: "user",
-          content: `${gameSummaryPrompt}\n\nPGN:\n${pgn}\nResult: ${result ?? "unknown"}`,
-        },
-      ],
-    });
+    const [gameSummary, gameCritique] = await Promise.all([
+      model.generateContent(
+        `${gameSummaryPrompt}\n\nPGN:\n${pgn}\nResult: ${result ?? "unknown"}`
+      ),
+      model.generateContent(
+        `${gameCritiquePrompt}\n\nMoves:\n${JSON.stringify(moves)}`
+      ),
+    ]);
 
-    const gameCritique = await client.responses.create({
-      model: "gpt-4o-mini",
-      instructions:
-        "You are a chess coach speaking to a player. Respond in natural spoken English.",
-      input: [
-        {
-          role: "user",
-          content: `${gameCritiquePrompt}\n\nMoves:\n${JSON.stringify(moves)}`,
-        },
-      ],
-    });
+    const summaryText = gameSummary.response.text();
+    const critiqueText = gameCritique.response.text();
 
-    const perMoveComments = await analyzeMoves(client, moves, players);
+    const perMoveComments = await analyzeMoves(genAI, moves, players);
 
     return res.status(200).json({
       summary:
-        gameSummary.output_text ??
+        summaryText ||
         "Here is a summary of your game. Analyse it again if the text is missing.",
       gameCritique:
-        gameCritique.output_text ??
+        critiqueText ||
         "Overall you played well. Review your key mistakes to keep improving.",
       moves: perMoveComments,
     });
@@ -96,19 +97,25 @@ Speak naturally and conversationally, like a human coach would talk. Avoid dense
 }
 
 async function analyzeMoves(
-  client: OpenAI,
+  genAI: GoogleGenerativeAI,
   moves: MoveInput[],
   players: { white?: string; black?: string }
-): Promise<
-  {
-    moveNumber: number;
-    color: "w" | "b";
-    san: string;
-    comment: string;
-    recommendation: string;
-  }[]
-> {
+): Promise<MoveAnalysisResult[]> {
   if (!moves.length) return [];
+
+  if (moves.length > 40) {
+    const half = Math.floor(moves.length / 2);
+    const first = await analyzeMoves(genAI, moves.slice(0, half), players);
+    const second = await analyzeMoves(genAI, moves.slice(half), players);
+    return [...first, ...second];
+  }
+
+  const model = genAI.getGenerativeModel({
+    model: "gemini-1.5-flash",
+    generationConfig: {
+      responseMimeType: "application/json",
+    },
+  });
 
   const batchPrompt = `You are a chess coach explaining a player's moves to them out loud, one move at a time.
 
@@ -127,20 +134,11 @@ ${moves
   .join("\n")}
 
 Return a JSON array of objects in the same order, each with keys: moveNumber, color, san, comment, recommendation. Only output valid JSON, nothing else.`;
-  if (moves.length > 40) {
-    const half = Math.floor(moves.length / 2);
-    const first = await analyzeMoves(client, moves.slice(0, half), players);
-    const second = await analyzeMoves(client, moves.slice(half), players);
-    return [...first, ...second];
-  }
-  const response = await client.responses.create({
-    model: "gpt-4o-mini",
-    input: batchPrompt,
-    text: { format: { type: "json_object" } },
-  });
 
-  const text = response.output_text ?? "[]";
+  const result = await model.generateContent(batchPrompt);
+  const text = result.response.text();
   const parsed = safeParseArray(text);
+
   return moves.map((m, i) => ({
     moveNumber: m.moveNumber,
     color: m.color,

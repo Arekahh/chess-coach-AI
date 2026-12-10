@@ -2,7 +2,7 @@ import * as Sentry from "@sentry/nextjs";
 
 if (
   process.env.NEXT_PUBLIC_SENTRY_DSN &&
-  document.location.hostname === "chesskit.org"
+  document.location.hostname.includes("vercel.app")
 ) {
   Sentry.init({
     dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,

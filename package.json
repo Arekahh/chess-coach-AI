@@ -1,5 +1,5 @@
 {
-  "name": "chesskit",
+  "name": "oracle-chess",
   "version": "0.1.0",
   "private": true,
   "license": "GPL-3.0-only",
@@ -14,6 +14,7 @@
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.0",
     "@fontsource/roboto": "^5.1.0",
+    "@google/generative-ai": "^0.24.1",
     "@iconify/react": "^5.1.0",
     "@mui/lab": "^6.0.0-beta.21",
     "@mui/material": "^6.3.0",
@@ -25,7 +26,6 @@
     "idb": "^8.0.1",
     "jotai": "^2.11.0",
     "next": "16.2.3",
-    "openai": "^7.72.0",
     "react": "19.2.5",
     "react-chessboard": "^4.7.3",
     "react-dom": "19.2.5",
